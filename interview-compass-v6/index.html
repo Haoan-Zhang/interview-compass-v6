@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Interview Compass · User-Friendly Edition</title>
+  <meta name="description" content="面向 SDE / Data / AI 春秋招的用户友好型面试中控台：简历诊断、知识库、模拟面试、算法练习、思维导图。" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./styles.css" />
+  <script defer src="./data.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/pyodide/v0.27.2/full/pyodide.js"></script>
+  <script defer src="./app.js"></script>
+</head>
+<body>
+  <div class="bg-decor bg-1"></div>
+  <div class="bg-decor bg-2"></div>
+  <div class="bg-grid"></div>
+
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand-card">
+        <div class="brand-mark">IC</div>
+        <div>
+          <div class="brand-title">Interview Compass</div>
+          <div class="brand-subtitle">校园面试复习工作台</div>
+        </div>
+      </div>
+
+      <nav class="side-nav" id="sideNav"></nav>
+
+      <div class="sidebar-block">
+        <div class="sidebar-label">快速入口</div>
+        <div class="quick-list" id="quickList"></div>
+      </div>
+
+      <div class="sidebar-block compact-stats">
+        <div class="sidebar-label">本次会话</div>
+        <div class="stat-row"><span>收藏题目</span><strong id="flagCount">0</strong></div>
+        <div class="stat-row"><span>模块备忘</span><strong id="noteCount">0</strong></div>
+        <div class="stat-row"><span>面试记录</span><strong id="transcriptCount">0</strong></div>
+      </div>
+    </aside>
+
+    <section class="main-area">
+      <header class="topbar">
+        <div class="topbar-copy">
+          <h1 id="pageTitle">总览</h1>
+          <p id="pageSubtitle">所有模块并列展示，用户需要什么就点什么。</p>
+        </div>
+        <div class="topbar-tools">
+          <div class="search-box">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4a6 6 0 1 0 3.874 10.582l4.772 4.772 1.414-1.414-4.772-4.772A6 6 0 0 0 10 4Z"></path></svg>
+            <input id="globalSearch" type="text" placeholder="搜索模块、概念、题目" />
+            <div class="search-popover hidden" id="searchPopover"></div>
+          </div>
+          <button class="ghost-btn mobile-menu-btn" id="toggleSidebarBtn" type="button">菜单</button>
+        </div>
+      </header>
+
+      <div class="copyright-bar">
+        版权：本网站由美国西北大学 Robert R. McCormick School of Engineering and Applied Science 毕业生 Haoan Z. 同学制定、开发与部署，现在属于测试阶段，禁止一切形式的效仿、引用等，若违反规则，决不饶恕。
+      </div>
+
+      <div class="content-grid">
+        <main class="workspace">
+          <section class="panel active" id="panel-dashboard">
+            <div class="welcome-card card">
+              <div class="welcome-copy">
+                <span class="eyebrow">User-Friendly Layout</span>
+                <h2>更像一个清晰的工作台，而不是一页堆满内容的网页。</h2>
+                <p>
+                  左侧固定导航，中间只展示当前工作内容，右侧保留备忘录和会话信息。布局参考聊天式产品的“低拥挤、高留白、快速切换”思路，新手也能立刻知道该点哪里。
+                </p>
+                <div class="cta-row">
+                  <button class="primary-btn" type="button" data-open-panel="resume">简历诊断</button>
+                  <button class="secondary-btn" type="button" data-open-panel="knowledge">打开知识库</button>
+                  <button class="secondary-btn" type="button" data-open-panel="coding">算法练习</button>
+                </div>
+              </div>
+              <div class="welcome-visual">
+                <div class="visual-window">
+                  <div class="visual-toolbar">
+                    <span></span><span></span><span></span>
+                  </div>
+                  <div class="visual-content">
+                    <div class="mini-sidebar"></div>
+                    <div class="mini-main">
+                      <div class="mini-card tall"></div>
+                      <div class="mini-row">
+                        <div class="mini-card"></div>
+                        <div class="mini-card"></div>
+                      </div>
+                    </div>
+                    <div class="mini-rail"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="dashboard-grid">
+              <div class="card module-card-grid">
+                <div class="section-title-row">
+                  <div>
+                    <h3>核心模块</h3>
+                    <p>全部平行入口，不走 step-by-step。</p>
+                  </div>
+                </div>
+                <div class="big-card-grid" id="dashboardCards"></div>
+              </div>
+
+              <div class="card">
+                <div class="section-title-row">
+                  <div>
+                    <h3>岗位方向</h3>
+                    <p>按岗位线查看完整技术栈覆盖。</p>
+                  </div>
+                </div>
+                <div class="role-tile-grid" id="roleTiles"></div>
+              </div>
+            </div>
+          </section>
+
+          <section class="panel" id="panel-resume">
+            <div class="section-stack">
+              <div class="card section-header-card">
+                <div>
+                  <span class="eyebrow">Resume + JD</span>
+                  <h2>简历、公司、岗位、JD 同屏分析</h2>
+                  <p>根据目标岗位做简历深挖、优势短板判断、追问生成与严格评分建议。</p>
+                </div>
+                <div class="header-actions">
+                  <button class="secondary-btn" id="fillDemoResume" type="button">填入示例</button>
+                  <button class="primary-btn" id="runResumeAnalysis" type="button">开始分析</button>
+                </div>
+              </div>
+
+              <div class="resume-grid">
+                <div class="card form-card">
+                  <div class="input-grid two-col">
+                    <label>
+                      <span>目标公司</span>
+                      <input id="companyInput" type="text" placeholder="例如：字节跳动 / Amazon / 阿里国际" />
+                    </label>
+                    <label>
+                      <span>目标岗位</span>
+                      <select id="roleInput"></select>
+                    </label>
+                  </div>
+                  <label>
+                    <span>岗位 JD</span>
+                    <textarea id="jdInput" rows="8" placeholder="粘贴完整 JD，越细越好。"></textarea>
+                  </label>
+                  <label>
+                    <span>个人简历</span>
+                    <textarea id="resumeInput" rows="14" placeholder="粘贴教育、实习、项目、论文、竞赛、技能、量化成果等内容。"></textarea>
+                  </label>
+                </div>
+
+                <div class="analysis-grid">
+                  <div class="card" id="resumeScorePanel">
+                    <div class="empty-state">点击“开始分析”后，这里会展示综合评分、维度评分、优势、短板和改进建议。</div>
+                  </div>
+                  <div class="card" id="resumeQuestionPanel">
+                    <div class="empty-state">这里会自动生成基于简历和 JD 的简历深挖问题。</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section class="panel" id="panel-knowledge">
+            <div class="section-stack">
+              <div class="card section-header-card">
+                <div>
+                  <span class="eyebrow">Knowledge Base</span>
+                  <h2>八股知识库 + 右侧备忘录</h2>
+                  <p>左边是岗位线和模块筛选，中间是知识讲解和问答，右边是同步备忘录。</p>
+                </div>
+              </div>
+
+              <div class="role-filter-row" id="knowledgeRoleChips"></div>
+
+              <div class="knowledge-grid">
+                <div class="card module-column">
+                  <div class="module-search-row">
+                    <input id="knowledgeSearch" type="text" placeholder="搜索模块或概念" />
+                  </div>
+                  <div class="module-list" id="moduleList"></div>
+                </div>
+
+                <div class="card knowledge-detail" id="knowledgeMain"></div>
+              </div>
+            </div>
+          </section>
+
+          <section class="panel" id="panel-interview">
+            <div class="section-stack">
+              <div class="card section-header-card">
+                <div>
+                  <span class="eyebrow">Mock Interview</span>
+                  <h2>模拟面试</h2>
+                  <p>支持随机抽题、语音播报、语音输入、严格评分和原始回答记录。</p>
+                </div>
+                <div class="header-actions">
+                  <select id="interviewRoleSelect"></select>
+                  <button class="primary-btn" id="nextQuestionBtn" type="button">随机抽题</button>
+                </div>
+              </div>
+
+              <div class="interview-grid">
+                <div class="interview-main-column">
+                  <div class="card question-card" id="interviewQuestionCard">
+                    <div class="empty-state">点击“随机抽题”开始。</div>
+                  </div>
+
+                  <div class="card answer-card">
+                    <div class="answer-toolbar">
+                      <button class="secondary-btn" id="speakQuestionBtn" type="button">语音播报题目</button>
+                      <button class="secondary-btn" id="voiceAnswerBtn" type="button">语音输入回答</button>
+                      <button class="secondary-btn" id="flagQuestionBtn" type="button">收藏这题</button>
+                    </div>
+                    <textarea id="answerInput" rows="12" placeholder="在这里输入或语音转写你的回答。系统会保留原始回答记录，不做擅自修改。"></textarea>
+                    <div class="answer-toolbar end">
+                      <button class="secondary-btn" id="clearAnswerBtn" type="button">清空</button>
+                      <button class="primary-btn" id="evaluateAnswerBtn" type="button">严格评分</button>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="interview-side-column">
+                  <div class="card" id="feedbackCard">
+                    <div class="empty-state">完成作答后，这里会给出分数、优点、问题和改进建议。</div>
+                  </div>
+                  <div class="card transcript-card">
+                    <div class="section-title-row compact">
+                      <div>
+                        <h3>最近记录</h3>
+                        <p>保留原始回答摘录。</p>
+                      </div>
+                    </div>
+                    <div class="transcript-list" id="transcriptList"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section class="panel" id="panel-coding">
+            <div class="section-stack">
+              <div class="card section-header-card">
+                <div>
+                  <span class="eyebrow">Coding Practice</span>
+                  <h2>算法高频题单 + 浏览器内运行</h2>
+                  <p>筛选常考题，支持 JavaScript / Python 直接写代码和运行样例。</p>
+                </div>
+              </div>
+
+              <div class="coding-grid">
+                <div class="card coding-list-column">
+                  <div class="input-grid two-col tight">
+                    <input id="codingSearch" type="text" placeholder="搜索题目 / 模式" />
+                    <select id="codingDifficultyFilter">
+                      <option value="all">全部难度</option>
+                      <option value="Easy">Easy</option>
+                      <option value="Medium">Medium</option>
+                      <option value="Hard">Hard</option>
+                    </select>
+                  </div>
+                  <div class="coding-list" id="codingList"></div>
+                </div>
+
+                <div class="coding-main-column">
+                  <div class="card coding-meta" id="codingMeta"></div>
+                  <div class="card code-card">
+                    <div class="code-toolbar">
+                      <div class="language-toggle" id="languageToggle">
+                        <button class="lang-btn active" type="button" data-lang="javascript">JavaScript</button>
+                        <button class="lang-btn" type="button" data-lang="python">Python</button>
+                      </div>
+                      <button class="primary-btn" id="runCodeBtn" type="button">运行样例</button>
+                    </div>
+                    <textarea id="codeEditor" rows="16" spellcheck="false"></textarea>
+                    <div class="sample-grid">
+                      <label>
+                        <span>样例输入</span>
+                        <textarea id="sampleInput" rows="5"></textarea>
+                      </label>
+                      <label>
+                        <span>运行结果</span>
+                        <textarea id="sampleOutput" rows="5" readonly></textarea>
+                      </label>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section class="panel" id="panel-mindmap">
+            <div class="section-stack">
+              <div class="card section-header-card">
+                <div>
+                  <span class="eyebrow">Mind Map</span>
+                  <h2>轻量思维导图</h2>
+                  <p>不是花哨难用的画布，而是更适合复习整理的结构化知识树。</p>
+                </div>
+                <div class="header-actions">
+                  <button class="secondary-btn" id="addMindmapNodeBtn" type="button">新增节点</button>
+                  <button class="secondary-btn" id="resetMindmapBtn" type="button">重置</button>
+                </div>
+              </div>
+
+              <div class="mindmap-grid">
+                <div class="card mindmap-tree" id="mindmapTree"></div>
+                <div class="card mindmap-editor">
+                  <label>
+                    <span>节点名称</span>
+                    <input id="mindmapLabel" type="text" placeholder="例如：SQL 优化" />
+                  </label>
+                  <label>
+                    <span>父节点</span>
+                    <select id="mindmapParent"></select>
+                  </label>
+                  <label>
+                    <span>说明 / 记忆点</span>
+                    <textarea id="mindmapNote" rows="8" placeholder="记录这个节点下的核心理解。"></textarea>
+                  </label>
+                  <div class="header-actions end">
+                    <button class="secondary-btn" id="deleteMindmapNodeBtn" type="button">删除选中节点</button>
+                    <button class="primary-btn" id="saveMindmapNodeBtn" type="button">保存节点</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+        </main>
+
+        <aside class="right-rail">
+          <div class="rail-panel active" id="rail-default">
+            <div class="card rail-card">
+              <div class="section-title-row compact">
+                <div>
+                  <h3>工作台提示</h3>
+                  <p>当前页面的快捷建议。</p>
+                </div>
+              </div>
+              <ul class="bullet-list" id="railTips"></ul>
+            </div>
+
+            <div class="card rail-card">
+              <div class="section-title-row compact">
+                <div>
+                  <h3>最近收藏</h3>
+                  <p>你标记过的题目和笔记摘要。</p>
+                </div>
+              </div>
+              <div class="saved-feed" id="dashboardSaved"></div>
+            </div>
+          </div>
+
+          <div class="rail-panel" id="rail-knowledge">
+            <div class="card rail-card note-card">
+              <div class="section-title-row compact">
+                <div>
+                  <h3>当前模块备忘录</h3>
+                  <p>边看边记，自动保存到本地浏览器。</p>
+                </div>
+                <button class="secondary-btn small" id="saveNoteBtn" type="button">保存</button>
+              </div>
+              <textarea id="moduleNote" rows="18" placeholder="记录不会的点、容易忘的点、追问题和自己的理解框架。"></textarea>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+  </div>
+</body>
+</html>
